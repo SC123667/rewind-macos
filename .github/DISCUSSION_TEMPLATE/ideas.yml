@@ -1,16 +1,16 @@
-title: "Idea — "
+title: "想法 · Idea — "
 body:
   - type: markdown
     attributes:
-      value: "Use invented examples only. Vote on an existing idea with a reaction."
+      value: "请用虚构示例，可为已有想法投票。Use invented examples only. Vote on an existing idea with a reaction."
   - type: textarea
     id: goal
     attributes:
-      label: "What would you like to do?"
-      description: "Which edit should go away and which later changes should survive?"
+      label: "使用场景 · What would you like to do?"
+      description: "希望撤销哪一步，保留哪些后续修改？Which edit should go away and which later changes should survive?"
     validations:
       required: true
   - type: textarea
     id: check
     attributes:
-      label: "How would you verify the result?"
+      label: "如何验证结果？ · How would you verify the result?"

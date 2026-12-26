@@ -1,26 +1,26 @@
-name: Bug report
-description: Reproduce an unexpected result using a small artificial project.
-title: "[Bug] "
+name: 问题反馈 · Bug report
+description: 用虚构项目复现异常。Reproduce a bug with a synthetic project.
+title: "[问题 · Bug] "
 body:
   - type: markdown
     attributes:
-      value: Keep private code, prompts, vaults, paths, hook configurations and credentials out of public reports. See SECURITY.md for confidential reports.
+      value: 请勿公开私人代码、提示词、快照库、路径、Hook 配置或凭据。安全问题请参阅 SECURITY.md。Keep private code, prompts, vaults, paths, hook settings and credentials out of public reports. See SECURITY.md for confidential reports.
   - type: input
     id: setup
     attributes:
-      label: Rewind version, macOS version, CPU and optional client version
+      label: 版本与设备 · Rewind, macOS, CPU and optional client version
     validations:
       required: true
   - type: textarea
     id: steps
     attributes:
-      label: Steps with synthetic files and exact order of edits
+      label: 复现步骤与编辑顺序 · Steps and edit order using synthetic files
     validations:
       required: true
   - type: textarea
     id: outcome
     attributes:
-      label: Expected and observed result
-      description: For a recovery issue, specify which files survived, which changed, and whether a backup was available.
+      label: 预期与实际结果 · Expected and observed result
+      description: 恢复问题请列出保留和变化的文件，以及是否有备份。For recovery issues, list files kept or changed and available backups.
     validations:
       required: true

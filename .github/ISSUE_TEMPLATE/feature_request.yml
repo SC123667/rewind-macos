@@ -1,18 +1,18 @@
-name: Feature request
-description: Suggest a specific workflow for local change history.
-title: "[Idea] "
+name: 功能建议 · Feature request
+description: 描述你想怎样使用本地历史。Suggest a local history workflow.
+title: "[建议 · Idea] "
 body:
   - type: textarea
     id: problem
     attributes:
-      label: What were you trying to do?
-      description: Use fictitious names and code.
+      label: 你想完成什么？ · What were you trying to do?
+      description: 请使用虚构的名称和代码。Use fictitious names and code.
     validations:
       required: true
   - type: textarea
     id: result
     attributes:
-      label: What would success look like?
-      description: Describe the expected outcome and what Rewind should leave untouched.
+      label: 希望得到什么结果？ · What would success look like?
+      description: 哪些内容应该保持原样？Describe the desired outcome and what Rewind should leave untouched.
     validations:
       required: true
