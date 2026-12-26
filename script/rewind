@@ -1,0 +1,8 @@
+#!/bin/bash
+set -euo pipefail
+path=$0
+while [[ -L "$path" ]]; do
+  link=$(readlink "$path")
+  if [[ "$link" == /* ]]; then path=$link; else path="$(dirname "$path")/$link"; fi
+done
+exec "$(dirname "$path")/../MacOS/Rewind" --cli "$@"

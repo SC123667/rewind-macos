@@ -1,0 +1,268 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<meta name="description" content="Review one coding task, undo selected changes, and recover saved text on your Mac.">
+<title>Rewind for Mac · Local code history</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#fafafc;color:#18191c;font:16px/1.55 -apple-system,BlinkMacSystemFont,sans-serif;--muted:#60646d;--line:#0002;--link:#0065ca;--fill:white}a{color:var(--link);text-decoration:none}a:hover{text-decoration:underline}
+nav,footer,.bar{display:flex;align-items:center;gap:22px;max-width:1100px;width:92%;margin:auto}
+nav,footer{padding:17px 0;border-bottom:1px solid var(--line);font-size:14px}
+b{display:flex;align-items:center;gap:9px;margin-right:auto;font-size:20px;letter-spacing:-.5px}
+button{font:inherit;border:0;background:transparent;color:inherit;cursor:pointer;border-radius:24px;padding:6px 13px}
+button:hover{background:#8882}button:focus-visible,a:focus-visible{outline:3px solid #438ce8;outline-offset:3px}
+svg{color:var(--link)}header{text-align:center;margin:58px auto 30px;width:94%}
+h1{margin:9px 0 14px;font-size:clamp(40px,5.7vw,78px);line-height:1.07;letter-spacing:-.055em;text-wrap:balance}
+h1 span{color:var(--link)}p{color:var(--muted);margin:0 auto;max-width:650px;text-wrap:balance}
+header p{font-size:clamp(16px,1.55vw,21px)}
+small{color:var(--muted);font-weight:500;letter-spacing:.04em}
+.bar{justify-content:center;gap:10px;padding:20px 0 28px}
+#options{border-radius:28px;background:#8181891a;padding:4px;display:flex}
+#options button[aria-pressed=true]{background:var(--fill);box-shadow:0 1px 4px #0002}
+.bar button{font-size:14px;font-weight:500}
+#play,.cta{background:#0669d5;color:white;padding:10px 20px;border-radius:28px}
+figure{margin:0 auto 48px;max-width:1100px;width:93%}
+img{display:block;width:100%;height:auto;aspect-ratio:1100/710;object-fit:contain;border-radius:17px;box-shadow:0 28px 74px -22px #22457547,0 0 0 1px var(--line);background:#fff}
+figcaption{text-align:center;color:var(--muted);font-size:15px;margin:28px auto 0}
+section{width:91%;max-width:800px;margin:70px auto}
+h2{font-size:clamp(30px,4vw,44px);letter-spacing:-.045em;margin:0 0 24px}
+article{display:grid;grid-template-columns:1fr 2fr;gap:20px;border-top:1px solid var(--line);padding:24px 0}
+h3{font-size:19px;margin:0;letter-spacing:-.02em}article p{margin:0;text-wrap:pretty}
+#start{text-align:center;padding:50px 0}#start p{margin:24px auto}
+footer{border-top:1px solid var(--line);border-bottom:0;color:var(--muted);justify-content:space-between}
+@media(max-width:620px){header{margin-top:38px}nav{gap:8px}.bar{flex-wrap:wrap;padding-top:0}.bar button{font-size:13px;padding:7px 10px}article{grid-template-columns:1fr;gap:6px}img{border-radius:8px}section{margin:46px auto}#start{padding:12px 0}figure{width:96%}figcaption{padding:0 14px}}
+@media(prefers-color-scheme:dark){body{background:#131416;color:#fafafa;--muted:#acafb8;--line:#fff2;--link:#6ab0ff;--fill:#49494d}img{box-shadow:0 26px 90px -32px #000b}}
+
+#try{scroll-margin-top:24px;max-width:940px}
+#try h2{text-align:center;margin-bottom:8px}#try>p{text-align:center;margin-bottom:32px}
+#bench{border:1px solid var(--line);background:var(--fill);border-radius:19px;overflow:hidden;box-shadow:0 13px 45px -28px #4266a950}
+#timeline{border-top:1px solid var(--line);padding:16px 24px;background:#8881}
+input[type=range]{width:100%;margin:12px 0;accent-color:#0877db;cursor:ew-resize}
+#ticks,#settings,#sourcehead{display:flex;justify-content:space-between;gap:10px;align-items:center}
+#ticks button{font-size:13px;color:var(--muted);padding:4px 8px}
+#ticks [aria-current=true]{font-weight:600;color:var(--link);background:#097afa19}
+#sourcehead,#settings{padding:16px 24px;flex-wrap:wrap}
+#sourcehead{border-bottom:1px solid var(--line);font-weight:600}
+#settings{border-top:1px solid var(--line)}
+#demoUndo{background:#0669d5;color:white}
+#demoUndo:disabled{background:var(--muted);opacity:.55}
+#sample{display:grid;grid-template-columns:1fr 1fr}
+#sample>div{min-width:0;padding:20px 0}
+#sample>div+div{border-left:1px solid var(--line)}
+#sample small{padding:0 22px}
+#sample pre{font:14px/2 ui-monospace,monospace;overflow:auto;margin:8px 0 0}
+#sample pre span{padding:0 22px;display:block}
+.from{background:#ef535018}.to{background:#2ecc7121}
+#result{margin-top:13px;font-size:15px;min-height:2em}
+#trylink{display:block;width:fit-content;margin:14px auto 0}
+#download{margin-right:18px}
+@media(max-width:700px){#sample{grid-template-columns:1fr}#sample pre{font-size:12px}#sample>div+div{border-left:none;border-top:1px solid var(--line)}#ticks{flex-wrap:wrap;gap:4px}#ticks button{font-size:12px}#settings,#sourcehead,#timeline{padding:12px}#settings{font-size:14px}#sample pre span{padding:0 14px}#sample>div{padding:13px 0}}
+
+#lab h2{text-align:center;margin-bottom:12px}
+#lab>p{text-align:center;margin-bottom:24px}
+#lab nav{justify-content:center;gap:8px;padding:5px;width:fit-content;background:#8882;border-radius:24px;border:0}
+#lab nav button[aria-pressed=true]{background:var(--fill);box-shadow:0 2px 4px #0002}
+#lab .desk{margin-top:24px;background:var(--fill);border:1px solid var(--line);border-radius:20px;overflow:hidden}
+.desk>div{padding:20px;display:flex;flex-wrap:wrap;align-items:center;gap:12px}
+.desk .row{border-top:1px solid var(--line);justify-content:space-between}
+.desk pre{overflow:auto;font:14px/1.8 ui-monospace,monospace;margin:0;white-space:pre-wrap;overflow-wrap:anywhere}
+#lab button:disabled{opacity:.4;cursor:default}
+#lab .step{background:#83838815;border-radius:10px;text-align:left;flex:1;min-width:55px;font-size:14px}
+#lab .step[aria-current=true]{outline:2px solid var(--link)}
+#lab .good{color:#188154}#lab .bad{color:#c54136}
+#lab .desk[hidden]{display:none}
+#lab select{font:inherit;max-width:100%}
+@media(max-width:500px){#lab nav{gap:0;font-size:13px}.desk>div{padding:14px;gap:10px}#lab .step{padding:9px;font-size:12px}}
+@media(prefers-color-scheme:dark){#lab .good{color:#74dfb3}#lab .bad{color:#ff8984}}
+@media(max-width:480px){#checks{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}}
+#stage h2,#stage>p{text-align:center}
+#stage .desk{border:1px solid var(--line);border-radius:18px;background:var(--fill);overflow:hidden}
+#stage label{display:flex;align-items:center;gap:5px;font:14px ui-monospace,monospace}
+#stage input{accent-color:var(--link)}
+#stage pre{flex:1 1 250px}
+button.cta:hover{background:#0057b8}#stage .cta:disabled,#lab .cta:disabled{opacity:1;background:#687382;color:white;cursor:default}
+@media(max-width:440px){nav b svg{display:none}nav b{font-size:14px}}
+</style>
+<nav><b><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 4v6h6 M3 10a9 9 0 1 1 2 8 M12 7v6l4 2"/></svg>Rewind for Mac</b><a href="#start" data-cn="开始试用">Get started</a><button id="lang">简体中文</button></nav>
+<main>
+<header>
+<small>macOS 15+　 ·　 1.2.0 RC</small>
+<h1><span data-cn="留下有用的改动。">Keep the good changes.</span><br><strong data-cn="只撤销出错的部分。">Undo the bad ones.</strong></h1>
+<p data-cn="在 Mac 上回看 Codex 和 Cursor 的改动。逐段核对，先在副本里试，再决定写回哪些代码。">Review changes from Codex and Cursor on your Mac. Choose individual edits and try a copy before changing your project.</p>
+<a id="trylink" href="#try" data-cn="直接体验选择性撤销 ↓">Try selective undo in your browser ↓</a>
+</header>
+<div class="bar">
+<div id="options" role="group" aria-label="Demo">
+<button aria-pressed="true" data-cn="选择性撤销">Undo a task</button>
+<button aria-pressed="false" data-cn="查找变更">Trace a change</button>
+<button aria-pressed="false" data-cn="离线救援">Rescue files</button></div>
+<button id="play">▶ 15s</button></div>
+<figure>
+<a href="turn-en.png" id="zoom"><img width="1100" height="710" alt="Rewind on macOS" id="screen" src="turn-en.png"></a>
+<figcaption aria-live="polite" id="caption">Undo the color change while preserving the new title and refresh interval.</figcaption>
+</figure>
+<section id="try">
+<h2 data-cn="试试只撤销配色。">Undo just the colors.</h2>
+<p data-cn="拖动时间轴回看 Aurora 的 4 次保存。选择要撤销的修改，检查最新版本会留下什么。示例只在浏览器内运行。">Scrub four saves from Aurora. Choose what to undo and inspect the latest version. This demo runs entirely in your browser.</p>
+<div id="bench">
+<div id="sourcehead"><span id="frameLabel"></span><button id="reset" data-cn="重置示例">Reset demo</button></div>
+<div id="sample"><div><small id="before"></small><pre id="old"></pre></div><div><small id="after"></small><pre id="new"></pre></div></div>
+<div id="timeline"><input id="scrub" type="range" min="0" max="3" value="1" aria-label="Aurora revisions">
+<div id="ticks"><button data-cn="初始版本">Start</button><button data-cn="配色和光晕">Color and glow</button><button data-cn="修改标题">Title</button><button data-cn="刷新间隔">Interval</button></div></div>
+<div id="settings">
+<label><input id="color" type="checkbox" checked> <span data-cn="撤销配色">Undo color</span></label>
+<label><input id="glow" type="checkbox"> <span data-cn="撤销光晕">Undo glow</span></label>
+<button id="demoUndo" data-cn="预览撤销">Preview undo</button></div>
+</div>
+<p id="result" aria-live="polite"></p>
+<p><a href="walkthrough.mp4" data-cn="观看 30 秒原生应用演示">Watch a 30-second tour</a></p>
+</section>
+<section id="stage">
+<h2 data-cn="只暂存需要的改动。">Stage just one edit.</h2>
+<p data-cn="你已经暂存了标题，工作区还改了刷新间隔。试着只加入配色。这里使用模拟数据。">Your title is already staged. A new refresh interval is still in your working copy. Try adding only the color in this simulation.</p>
+<div class="desk">
+<div><b>Theme.swift</b><button id="stageReset" data-cn="重置">Reset</button></div>
+<div class="row"><label><input id="skyEdit" type="checkbox" checked>sky = .mint</label><label><input id="glowEdit" type="checkbox">glow = 0.88</label>
+<button class="cta" id="stageApply" data-cn="模拟暂存">Simulate staging</button></div>
+<div class="row"><b data-cn="暂存区">Git index</b><pre id="stageOut" aria-live="polite"></pre></div>
+<div class="row"><b data-cn="工作区">Working copy</b><pre>title = "Polar Lights"
+sky = .mint
+glow = 0.88
+refreshInterval = 90</pre></div>
+</div>
+<p><a href="interactive.mp4" data-cn="30 秒网页操作录屏">30s browser recording</a> · <a href="keep.gif" data-cn="查看 Mac 版提取流程">See extraction on Mac</a></p>
+</section>
+<section id="lab">
+<h2 data-cn="找出异常，找回文件。">Find the failure. Recover a file.</h2>
+<p data-cn="在浏览器内试用另外两个案例。所有操作仅使用内置示例。">Two more experiments with local sample data. Nothing leaves this page.</p>
+<nav aria-label="Interactive examples"><button id="breakTab" aria-pressed="true" data-cn="定位首次异常">Find regression</button><button id="restoreTab" aria-pressed="false" data-cn="恢复已删除文件">Recover file</button></nav>
+<div class="desk" id="bisectDesk">
+<div><b>Forecast.swift</b><button id="again" data-cn="重置">Reset</button></div>
+<div id="checks" class="row"></div>
+<div class="row"><pre id="checkCode"></pre><button class="cta" id="testStep" data-cn="检查下一版">Check next</button></div>
+<div class="row" id="diagnosis" aria-live="polite"></div>
+</div>
+<div class="desk" hidden id="restoreDesk">
+<div><b>Cities.swift</b><button id="lose" data-cn="重新模拟删除">Simulate deletion</button></div>
+<div class="row"><select id="prior" aria-label="Snapshot"><option value="0">09:00 · #1</option><option value="1" selected>10:06 · #2</option><option value="2" data-cn="11:20 · 已删除">11:20 · Deleted</option></select><button class="cta" id="extract" data-cn="提取到副本">Extract a copy</button></div>
+<div class="row"><pre id="priorText"></pre></div>
+<div class="row" id="rescueStatus" aria-live="polite"></div>
+</div></section>
+<section>
+<h2 data-cn="从记录到找回。">From first save to recovery.</h2>
+<article><h3 data-cn="预览记录范围">Review coverage</h3><p data-cn="先查看哪些文件会被记录，再固定常用项目。只处理已保存且符合规则的文本文件。">Review eligible files before pinning a project. Rewind records supported text saved to disk. Unsaved buffers, binaries and ignored paths are outside the snapshot.</p></article>
+<article><h3 data-cn="核对每一处修改">Check the evidence</h3><p data-cn="按函数、路径或正则查找改动。任务期间也可能有人工编辑，来源不确定时请逐段确认。">Find changes by function, path or regular expression. Task intervals can include manual edits. Review uncertain changes before applying them.</p></article>
+<article><h3 data-cn="先试用，再写回">Try a separate copy</h3><p data-cn="原项目离线时，只要快照库可用，仍能提取已保存的文本。Git 工作树共享仓库信息。运行测试前请自行检查脚本。">Recover saved text from an accessible vault even when the original folder is offline. Git worktrees share repository metadata. Inspect scripts before running tests.</p></article>
+<article><h3 data-cn="数据由自己掌握">Keep history private</h3><p data-cn="无需账号、无遥测。默认快照库内的内容未加密，可迁移到加密卷。可选更新检查会联系 GitHub。">No account or telemetry. Vault data is unencrypted by default. You can migrate to an encrypted volume. Optional release checks contact GitHub.</p></article>
+</section>
+<section id="start">
+<h2 data-cn="先在 Aurora 示例里试试。">Try it on Aurora first.</h2>
+<p data-cn="支持 Apple 芯片和 Intel。预览包使用本地签名，未经 Apple 公证。可用 Swift 6 和 Git 从源码构建。">For Apple silicon and Intel. Preview builds use local signatures and lack Apple notarization. Build from source with Swift 6 and Git.</p>
+<a hidden id="download" data-cn="下载 Mac 版">Download for Mac</a><a class="cta" href="Release.md" id="repo" data-cn="查看构建指南">Build guide</a>
+</section>
+</main>
+<footer style="flex-wrap:wrap;gap:12px"><a lang="zh-Hant" href="Guide.zh-Hant.md">繁體中文</a><a href="privacy.html" data-cn="隐私">Privacy</a><a hidden id="star" data-cn="在 GitHub 加星">Star on GitHub</a><a href="LICENSE.txt" data-cn="源码可用 · MITNC-1.0">Source available · MITNC-1.0</a><a href="Benchmarks.md" data-cn="性能实测">Measurements</a><a href="Release.md" data-cn="打包说明">Packaging</a></footer>
+<script>
+const $=id=>document.getElementById(id)
+const repo='__REPO__'
+if(repo.includes('/')){ $('star').hidden=false;$('star').href='https://github.com/'+repo; $('download').hidden=false;$('download').href='https://github.com/'+repo+'/releases'; $('repo').href='https://github.com/'+repo;$('repo').textContent='View on GitHub';$('repo').dataset.cn='在 GitHub 查看' }
+const textNodes=[...document.querySelectorAll('[data-cn]')]
+textNodes.forEach(n=>n.dataset.en=n.textContent)
+const demos=[
+ ['turn','demo',15,'Undo the color change while preserving the new title and refresh interval.','撤销配色改动，保留后来修改的标题和刷新间隔。'],
+ ['search','search',20,'Find the task that changed the refresh interval from 180 to 90.','找出把刷新间隔从 180 改成 90 的那轮任务。'],
+ ['rescue','rescue',15,'Recover saved text with the original project offline.','原项目离线时，从快照库中找回已记录的文本。']
+]
+let cn=navigator.language.startsWith('zh'),current=0,playing=false
+const tabs=[...$('options').children]
+let preview=false
+const revisions=[
+ ['indigo','0.42','Aurora','180'],['mint','0.88','Aurora','180'],
+ ['mint','0.88','Polar Lights','180'],['mint','0.88','Polar Lights','90']]
+const markers=[...$('ticks').children]
+function paint(){
+ const i=+$('scrub').value
+ markers.forEach((m,j)=>m.setAttribute('aria-current',String(i===j)))
+ const a=revisions[preview?3:Math.max(0,i-1)]
+ const b=preview?[...a]:[...revisions[i]]
+ if(preview){
+  if(i===1){if($('color').checked)b[0]=revisions[0][0];if($('glow').checked)b[1]=revisions[0][1]}
+  if(i===2)b[2]=revisions[1][2]
+  if(i===3)b[3]=revisions[2][3]
+ }
+ for(const field of ['color','glow'])$(field).parentElement.hidden=i!==1
+ $('demoUndo').disabled=i===0||(i===1&&!$('glow').checked&&!$('color').checked)
+ $('demoUndo').textContent=preview?(cn?'返回历史':'Back to history'):(cn?'预览撤销':'Preview undo')
+ $('before').textContent=preview?(cn?'最新版本':'Latest'):(cn?'修改前':'Before')
+ $('after').textContent=preview?(cn?'撤销结果':'Proposed result'):(cn?'修改后':'After')
+ $('frameLabel').textContent=['09:00','09:14','10:06','11:20'][i]+'   ·   '+markers[i].textContent
+ function code(state){return ['let sky = Color.'+state[0],'let glow = '+state[1],'let title = "'+state[2]+'"','let refreshInterval = '+state[3]]}
+ for(const [id,rows] of [['old',code(a)],['new',code(b)]]) {
+  $(id).replaceChildren(...rows.map((text,n)=>{const s=document.createElement('span');s.textContent=text;if(a[n]!==b[n])s.className=id==='old'?'from':'to';return s}))
+ }
+ $('result').textContent=preview?(i===1?(cn?'后来的标题 Polar Lights 和 90 秒刷新间隔都保留了。':'The later title Polar Lights and 90-second refresh interval survive.'):(cn?'仅回退所选任务，其余值保持最新。':'Only the selected change is reversed.')):(cn?'选中一轮修改，再点“预览撤销”。':'Choose an edit and preview its removal.')
+}
+for(const id of ['scrub','color','glow'])$(id).oninput=()=>{preview=false;paint()}
+markers.forEach((m,i)=>m.onclick=()=>{$('scrub').value=i;preview=false;paint()})
+$('demoUndo').onclick=()=>{preview=!preview;paint()}
+$('reset').onclick=()=>{$('scrub').value=1;$('color').checked=true;$('glow').checked=false;preview=false;paint()}
+let runIndex=0,focusIndex=0,recovered=false
+const intervals=[180,180,180,180,180,90],order=[2,5,3,4,4,5]
+function lab(){
+ const seen=order.slice(0,runIndex)
+ $('checks').replaceChildren(...intervals.map((n,i)=>{
+   const step=document.createElement('button')
+   step.setAttribute("aria-label",(cn?"版本 ":"Version ")+(i+1)+(seen.includes(i)?(n===180?(cn?" 通过":" passed"):(cn?" 失败":" failed")):""))
+   step.className='step'+(seen.includes(i)?(n===180?' good':' bad'):'')
+   step.textContent='#'+(i+1)+'  '+(seen.includes(i)?(n===180?'✓':'×'):'·')
+   step.setAttribute('aria-current',String(i===focusIndex))
+   step.onclick=()=>{focusIndex=i;lab()}
+   return step
+ }))
+ const done=runIndex===order.length
+ $('testStep').disabled=done
+ $('checkCode').textContent='let refreshInterval = '+intervals[focusIndex]+'\n'+(cn?'期望值 180 秒':'Expected 180 seconds')
+ $('diagnosis').textContent=done?(cn?'复测完成。第 5 版通过，第 6 版首次失败。':'Retested. #5 passes, #6 is the first failure.'):(cn?'二分检查及复测  ':'Bisect and recheck  ')+runIndex+' / '+order.length
+ const index=Number($('prior').value)
+ $('extract').disabled=index===2 || recovered
+ $('priorText').textContent=['let cities = ["Oslo"]','let cities = ["Oslo", "Tromsø"]',cn?'文件已删除':'File deleted'][index]
+ $('rescueStatus').textContent=recovered?(cn?'已生成副本，原目录保持不变。':'Copy created. Original left unchanged.')+'  Recovered/Cities.swift':(cn?'选择删除前的快照。':'Choose a snapshot from before the deletion.')
+}
+$('testStep').onclick=()=>{if(runIndex<order.length){focusIndex=order[runIndex++];lab()}}
+$('again').onclick=()=>{runIndex=focusIndex=0;lab()}
+$('prior').onchange=()=>{recovered=false;lab()}
+$('lose').onclick=()=>{recovered=false;$('prior').value=2;lab()}
+$('extract').onclick=()=>{recovered=true;lab()}
+for (const id of ['breakTab','restoreTab']) $(id).onclick=()=>{
+ const restore=id==='restoreTab'
+ $('bisectDesk').hidden=restore;$('restoreDesk').hidden=!restore
+ $('breakTab').setAttribute('aria-pressed',String(!restore));$('restoreTab').setAttribute('aria-pressed',String(restore))
+ lab()
+}
+function stage(show){
+ const sky=$('skyEdit').checked,glow=$('glowEdit').checked
+ $('stageApply').disabled=show||!(sky||glow)
+ $('stageOut').textContent='title = "Polar Lights"\nsky = '+(show&&sky?'.mint':'.indigo')+'\nglow = '+(show&&glow?'0.88':'0.42')+'\nrefreshInterval = 180'
+}
+$('stageApply').onclick=()=>stage(true)
+$('stageReset').onclick=()=>{$('skyEdit').checked=true;$('glowEdit').checked=false;stage(false)}
+for(const id of ['skyEdit','glowEdit']) $(id).onchange=()=>stage(false)
+stage(false)
+function render(){
+ document.documentElement.lang=cn?'zh-CN':'en'
+ $('lang').textContent=cn?'English':'简体中文'
+ textNodes.forEach(n=>n.textContent=n.dataset[cn?'cn':'en'])
+ tabs.forEach((t,i)=>t.setAttribute('aria-pressed',String(current===i)))
+ const [file,gif,seconds,en,zh]=demos[current]
+ $('screen').src=$('zoom').href=playing?gif+'.gif':file+(cn?'':'-en')+'.png'
+ $('caption').textContent=$('screen').alt=cn?zh:en
+ paint();lab()
+ $('play').textContent=playing?(cn?'停止':'Stop'):'▶ '+seconds+'s'
+}
+$('lang').onclick=()=>{cn=!cn;render()}
+$('play').onclick=()=>{playing=!playing;render()}
+tabs.forEach((t,i)=>t.onclick=()=>{current=i;playing=false;render()})
+render()
+</script>
+</html>

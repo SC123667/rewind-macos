@@ -1,0 +1,27 @@
+name: Publish Rewind website
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+concurrency:
+  group: pages
+  cancel-in-progress: false
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    environment: github-pages
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: |
+          mkdir _site
+          cp docs/LICENSE.txt docs/*.mp4 docs/*.png docs/*.gif docs/*.md docs/*.html _site/
+          sed -i "s|__REPO__|$GITHUB_REPOSITORY|g" _site/index.html
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+      - uses: actions/deploy-pages@v4

@@ -1,0 +1,16 @@
+title: "Idea — "
+body:
+  - type: markdown
+    attributes:
+      value: "Use invented examples only. Vote on an existing idea with a reaction."
+  - type: textarea
+    id: goal
+    attributes:
+      label: "What would you like to do?"
+      description: "Which edit should go away and which later changes should survive?"
+    validations:
+      required: true
+  - type: textarea
+    id: check
+    attributes:
+      label: "How would you verify the result?"

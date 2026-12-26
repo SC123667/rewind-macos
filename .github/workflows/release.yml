@@ -1,0 +1,41 @@
+name: Draft macOS release
+on:
+  push:
+    tags: ['v*']
+permissions:
+  contents: write
+jobs:
+  package:
+    runs-on: macos-15
+    timeout-minutes: 25
+    env:
+      REWIND_REPOSITORY: ${{ github.repository }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Check tag and public tree
+        run: |
+          version=$(/usr/libexec/PlistBuddy -c 'Print :CFBundleShortVersionString' Info.plist)
+          echo "CHANNEL=$(./script/channel.sh "$GITHUB_REF_NAME")" >> "$GITHUB_ENV"
+          ./script/check-public.sh
+      - name: Test and package the local preview
+        run: |
+          ./test.sh
+          ./script/release.sh
+          ./script/preflight.sh --preview
+          REWIND_TAG="$GITHUB_REF_NAME" ./script/cask.sh "$GITHUB_REPOSITORY" >dist/Release/rewind-ai.rb
+          ruby -c dist/Release/rewind-ai.rb
+          version=$(/usr/libexec/PlistBuddy -c 'Print :CFBundleShortVersionString' Info.plist)
+          git archive --format=zip --prefix="Rewind-$version/" -o "dist/Release/Rewind-$version-Source.zip" HEAD
+          cd dist/Release
+          shasum -a 256 *.dmg *.zip *.rb >SHA256SUMS
+          shasum -a 256 -c SHA256SUMS
+      - name: Create draft for maintainer review
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          flags=(--verify-tag --draft --generate-notes)
+          if [[ "$CHANNEL" = preview ]]; then flags+=(--prerelease); fi
+          gh release create "$GITHUB_REF_NAME" dist/Release/* "${flags[@]}" \
+            --title "Rewind $GITHUB_REF_NAME" --notes "Local signatures only. Review and replace artifacts before publishing."

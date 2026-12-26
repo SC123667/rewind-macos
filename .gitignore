@@ -1,0 +1,24 @@
+.work/
+.build/
+dist/
+Vault/
+Backups/
+Preview/
+Recovered/
+.codex/
+.DS_Store
+*.xcuserstate
+*.xcuserdata/
+*.jsonl
+*.log
+.env
+.env.*
+.cursor/
+*.sqlite*
+*.backup
+*.dmg
+*.patch
+*.p12
+*.pem
+*.key
+Rewind Data/

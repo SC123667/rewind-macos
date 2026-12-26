@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0"><dict>
+<key>CFBundleExecutable</key><string>Rewind</string>
+<key>CFBundleIconFile</key><string>Rewind.icns</string>
+<key>CFBundleIdentifier</key><string>org.rewindapp.Rewind</string>
+<key>CFBundleName</key><string>Rewind</string>
+<key>CFBundleVersion</key><string>14</string>
+<key>CFBundleShortVersionString</key><string>1.2.0</string>
+<key>CFBundlePackageType</key><string>APPL</string>
+<key>LSMinimumSystemVersion</key><string>15.0</string>
+<key>NSHighResolutionCapable</key><true/>
+<key>NSRemovableVolumesUsageDescription</key><string>Rewind accesses your chosen projects and vault on removable drives.</string>
+<key>NSDocumentsFolderUsageDescription</key><string>Rewind saves text snapshots and applies selected changes after confirmation.</string>
+</dict></plist>
